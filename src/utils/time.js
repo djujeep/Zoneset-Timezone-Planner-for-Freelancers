@@ -1,7 +1,7 @@
 import { awakeHours } from '../data/defaultSettings.js'
 
 export function detectZone() {
-    return Intl.DataTimeFormat().resolvedOptions().timeZone
+  return Intl.DateTimeFormat().resolvedOptions().timeZone
 }
 
 export function formatTime(date, timeZone) {

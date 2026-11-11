@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import useCitySearch from '../hooks/useCitySearch.js'
 
-export default function CitySearch({ onSelect }) {
+export default function CitySearch({ onSelect, label = 'Add a city' }) {
   const [query, setQuery] = useState('')
   const { status, results } = useCitySearch(query)
 
@@ -13,8 +13,8 @@ export default function CitySearch({ onSelect }) {
   return (
     <div className="max-w-md">
       <label htmlFor="city-search" className="text-sm font-medium">
-        Add a city
-      </label>
+  {label}
+</label>
       <input
         id="city-search"
         type="search"
@@ -22,6 +22,9 @@ export default function CitySearch({ onSelect }) {
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Type a city, for example Lisbon"
         autoComplete="off"
+        onKeyDown={(event) => {
+        if (event.key === 'Enter') event.preventDefault()
+      }}
         className="mt-2 w-full border border-rule bg-transparent px-3 py-2 text-base"
       />
 

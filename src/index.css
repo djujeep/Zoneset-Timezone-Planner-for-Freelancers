@@ -9,6 +9,7 @@
   --day: #FBF8F2;
   --brass: #C9822B;
   --brass-text: #8A5214;
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
@@ -20,6 +21,7 @@
   --day: #1F4A42;
   --brass: #E0A458;
   --brass-text: #E0A458;
+    color-scheme: dark;
 }
 
 @theme inline {
