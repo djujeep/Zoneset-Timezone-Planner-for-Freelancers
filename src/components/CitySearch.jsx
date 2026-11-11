@@ -1,0 +1,58 @@
+import { useState } from 'react'
+import useCitySearch from '../hooks/useCitySearch.js'
+
+export default function CitySearch({ onSelect }) {
+  const [query, setQuery] = useState('')
+  const { status, results } = useCitySearch(query)
+
+  const choose = (city) => {
+    onSelect(city)
+    setQuery('')
+  }
+
+  return (
+    <div className="max-w-md">
+      <label htmlFor="city-search" className="text-sm font-medium">
+        Add a city
+      </label>
+      <input
+        id="city-search"
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Type a city, for example Lisbon"
+        autoComplete="off"
+        className="mt-2 w-full border border-rule bg-transparent px-3 py-2 text-base"
+      />
+
+      <div aria-live="polite" className="mt-2 text-sm">
+        {status === 'loading' && <p className="text-muted">Searching</p>}
+        {status === 'error' && (
+          <p>The search is not available right now. Check your connection and try again.</p>
+        )}
+        {status === 'done' && results.length === 0 && (
+          <p className="text-muted">No cities found. Check the spelling.</p>
+        )}
+      </div>
+
+      {status === 'done' && results.length > 0 && (
+        <ul className="border border-rule">
+          {results.map((city) => (
+            <li key={city.id} className="border-b border-rule last:border-b-0">
+              <button
+                type="button"
+                onClick={() => choose(city)}
+                className="w-full px-3 py-2 text-left hover:bg-day"
+              >
+                <span className="block font-medium">{city.name}</span>
+                <span className="block text-sm text-muted">
+                  {[city.region, city.country].filter(Boolean).join(', ')}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --surface: #F4EFE6;
+  --ink: #0F2A26;
+  --muted: #4F6560;
+  --rule: rgb(15 42 38 / 0.2);
+  --night: #0F2A26;
+  --day: #FBF8F2;
+  --brass: #C9822B;
+  --brass-text: #8A5214;
+}
+
+[data-theme="dark"] {
+  --surface: #0F2A26;
+  --ink: #F4EFE6;
+  --muted: #A9BDB7;
+  --rule: rgb(244 239 230 / 0.2);
+  --night: #081815;
+  --day: #1F4A42;
+  --brass: #E0A458;
+  --brass-text: #E0A458;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-night: var(--night);
+  --color-day: var(--day);
+  --color-brass: var(--brass);
+  --color-brass-text: var(--brass-text);
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+  :focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
