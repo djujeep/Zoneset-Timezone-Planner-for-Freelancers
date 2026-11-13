@@ -70,3 +70,9 @@ export function workSegments(date, homeZone, cityZone, workStart, workEnd) {
     { start: 0, end: end - 1440 },
   ]
 }
+
+export function momentFromHomeTime(now, homeZone, timeText) {
+  const wholeMinute = now.getTime() - (now.getTime() % 60000)
+  const difference = timeToMinutes(timeText) - minutesSinceMidnight(now, homeZone)
+  return new Date(wholeMinute + difference * 60000)
+}

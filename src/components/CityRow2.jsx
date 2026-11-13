@@ -17,14 +17,16 @@ export default function CityRow({ name, detail, timeZone, now, homeZone, workSta
         <h2 className="text-base font-semibold">{name}</h2>
         {detail && <p className="text-sm text-muted">{detail}</p>}
         <p className="text-sm text-muted">{offsetLabel(now, timeZone)}</p>
-        <button
-  type="button"
-  onClick={onRemove}
-  aria-label={`Remove ${name}`}
-  className="mt-2 text-sm text-muted underline underline-offset-4 hover:text-ink"
->
-  Remove
-</button>
+        {onRemove && (
+  <button
+    type="button"
+    onClick={onRemove}
+    aria-label={`Remove ${name}`}
+    className="mt-2 text-sm text-muted underline underline-offset-4 hover:text-ink"
+  >
+    Remove
+  </button>
+)}
       </div>
 
       <div className="md:col-span-3">
