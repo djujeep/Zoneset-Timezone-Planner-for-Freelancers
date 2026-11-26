@@ -1,4 +1,4 @@
-// A sky drawn with CSS only: no image files. One scene per time of day.
+
 const GRADIENTS = {
   morning: 'linear-gradient(180deg, #7fb9e6 0%, #f4c9a4 70%, #ffd9b8 100%)',
   day: 'linear-gradient(180deg, #3f9fe6 0%, #8cc9f2 55%, #d7eefc 100%)',
