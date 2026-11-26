@@ -15,6 +15,9 @@ export async function searchCities(query, signal) {
       name: place.name,
       region: place.admin1 ?? '',
       country: place.country ?? '',
+      countryCode: place.country_code,
+      latitude: place.latitude,
+      longitude: place.longitude,
       timeZone: place.timezone,
     }))
 }

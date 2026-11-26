@@ -8,3 +8,4 @@ export const defaultProfile = {
 }
 
 export const awakeHours = { start: 420, end: 1320 }
+export const workDays = [1, 2, 3, 4, 5]

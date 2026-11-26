@@ -13,8 +13,8 @@ export default function CitySearch({ onSelect, label = 'Add a city' }) {
   return (
     <div className="max-w-md">
       <label htmlFor="city-search" className="text-sm font-medium">
-  {label}
-</label>
+        {label}
+      </label>
       <input
         id="city-search"
         type="search"
@@ -23,9 +23,9 @@ export default function CitySearch({ onSelect, label = 'Add a city' }) {
         placeholder="Type a city, for example Lisbon"
         autoComplete="off"
         onKeyDown={(event) => {
-        if (event.key === 'Enter') event.preventDefault()
-      }}
-        className="mt-2 w-full border border-rule bg-transparent px-3 py-2 text-base"
+          if (event.key === 'Enter') event.preventDefault()
+        }}
+        className="mt-2 w-full rounded-xl bg-white/80 px-4 py-2.5 text-base ring-1 ring-black/10 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
       />
 
       <div aria-live="polite" className="mt-2 text-sm">
@@ -39,13 +39,13 @@ export default function CitySearch({ onSelect, label = 'Add a city' }) {
       </div>
 
       {status === 'done' && results.length > 0 && (
-        <ul className="border border-rule">
+        <ul className="mt-2 overflow-hidden rounded-2xl bg-white/90 ring-1 ring-black/10">
           {results.map((city) => (
             <li key={city.id} className="border-b border-rule last:border-b-0">
               <button
                 type="button"
                 onClick={() => choose(city)}
-                className="w-full px-3 py-2 text-left hover:bg-day"
+                className="w-full px-4 py-2.5 text-left transition hover:bg-day"
               >
                 <span className="block font-medium">{city.name}</span>
                 <span className="block text-sm text-muted">

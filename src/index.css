@@ -1,50 +1,134 @@
 @import "tailwindcss";
 
 :root {
-  --surface: #F4EFE6;
-  --ink: #0F2A26;
-  --muted: #4F6560;
-  --rule: rgb(15 42 38 / 0.2);
-  --night: #0F2A26;
-  --day: #FBF8F2;
-  --brass: #C9822B;
-  --brass-text: #8A5214;
-  color-scheme: light;
+  --ink: #1b1b2f;
+  --muted: #5d6178;
+  --rule: rgb(27 27 47 / 0.12);
+  --night: #cfd5f2;
+  --day: #def3ec;
+  --work: #1f9d8b;
+  --brass: #f2a33a;
+  --brass-text: #9a3412;
+  --accent: #c2410c;
 }
 
-[data-theme="dark"] {
-  --surface: #0F2A26;
-  --ink: #F4EFE6;
-  --muted: #A9BDB7;
-  --rule: rgb(244 239 230 / 0.2);
-  --night: #081815;
-  --day: #1F4A42;
-  --brass: #E0A458;
-  --brass-text: #E0A458;
-    color-scheme: dark;
+/* Page-level colours follow the time of day, exactly like the waitlist page. */
+[data-sky='morning'] {
+  --sky-bg: #ffd9b8;
+  --sky-ink: #2b1d2e;
+  --sky-muted: #2f1f28;
+  --sky-accent: #9a3412;
+  --sky-scrim: rgb(255 244 234 / 0.35);
+  --sky-chip: rgb(255 255 255 / 0.25);
+}
+[data-sky='day'] {
+  --sky-bg: #9ed2f5;
+  --sky-ink: #0b2a3f;
+  --sky-muted: #12293a;
+  --sky-accent: #9a3412;
+  --sky-scrim: rgb(255 255 255 / 0.2);
+  --sky-chip: rgb(255 255 255 / 0.25);
+}
+[data-sky='dusk'] {
+  --sky-bg: #6a3a5a;
+  --sky-ink: #fff1e6;
+  --sky-muted: #fde9dc;
+  --sky-accent: #fdba74;
+  --sky-scrim: rgb(34 14 36 / 0.4);
+  --sky-chip: rgb(34 14 36 / 0.4);
+}
+[data-sky='night'] {
+  --sky-bg: #141a33;
+  --sky-ink: #eef0fa;
+  --sky-muted: #d5dbf0;
+  --sky-accent: #fdba74;
+  --sky-scrim: rgb(8 12 30 / 0.15);
+  --sky-chip: rgb(8 12 30 / 0.5);
 }
 
 @theme inline {
-  --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-night: var(--night);
   --color-day: var(--day);
+  --color-work: var(--work);
   --color-brass: var(--brass);
   --color-brass-text: var(--brass-text);
+  --color-accent: var(--accent);
+  --color-sky: var(--sky-bg);
+  --color-sky-ink: var(--sky-ink);
+  --color-sky-muted: var(--sky-muted);
+  --color-sky-accent: var(--sky-accent);
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   body {
-    background: var(--surface);
+    background: var(--sky-bg, #ffe8d6);
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 }
-  :focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Frosted card: mostly opaque white, a bright top edge, a soft shadow. Same recipe as the waitlist form. */
+.glass {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.88), rgb(255 255 255 / 0.64));
+  border: 1px solid rgb(255 255 255 / 0.65);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 18px 40px rgb(15 23 42 / 0.14);
+  backdrop-filter: blur(16px) saturate(1.15);
+  color: var(--ink);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 500ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+.calm-bg {
+  background:
+    radial-gradient(60rem 40rem at 15% 10%, rgb(255 214 170 / 0.55), transparent 60%),
+    radial-gradient(50rem 40rem at 90% 90%, rgb(255 190 150 / 0.45), transparent 60%),
+    linear-gradient(160deg, #fffaf5, #ffe8d6);
+}
+
+@keyframes drift {
+  from { transform: translateX(-3%); }
+  to { transform: translateX(3%); }
+}
+.drift { animation: drift 38s ease-in-out infinite alternate; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.twinkle { animation: twinkle 3.5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .drift, .twinkle { animation: none; }
+}

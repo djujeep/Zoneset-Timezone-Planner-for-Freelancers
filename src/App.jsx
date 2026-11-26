@@ -1,79 +1,196 @@
+import { useState } from 'react'
 import CityRow from './components/CityRow2.jsx'
 import CitySearch from './components/CitySearch.jsx'
 import Legend from './components/Legend.jsx'
-import ThemeToggle from './components/ThemeToggle.jsx'
+import TimeToCheck from './components/TimeToCheck.jsx'
+import SetupFlow from './components/SetupFlow2.jsx'
+import WelcomeScreen from './components/WelcomeScreen.jsx'
+import DeadlineForm from './components/DeadlineForm.jsx'
+import DeadlineList from './components/DeadlineList.jsx'
+import AnalogClock from './components/AnalogClock.jsx'
+import SkyBackdrop from './components/SkyBackdrop.jsx'
 import useLocalStorage from './hooks/useLocalStorage.js'
 import useNow from './hooks/useNow.js'
-import useTheme from './hooks/useTheme.js'
-import SetupFlow from './components/SetupFlow2.jsx'
+import useSky from './hooks/useSky.js'
+import useWeather from './hooks/useWeather.js'
 import { defaultProfile } from './data/defaultSettings.js'
-import { useState } from 'react'
-import TimeToCheck from './components/TimeToCheck.jsx'
-import { momentFromHomeTime } from './utils/time.js'
-
+import { describeWeather } from './utils/weatherLook.js'
+import { formatDay, formatTime, minutesSinceMidnight, momentFromHomeTime } from './utils/time.js'
 
 export default function App() {
-  const { choice, setChoice } = useTheme()
   const now = useNow()
   const [profile, setProfile] = useLocalStorage('profile', defaultProfile)
+  const { sky } = useSky(now, profile.homeZone)
   const [cities, setCities] = useLocalStorage('cities', [])
   const [checkTime, setCheckTime] = useState('')
+  const [deadlines, setDeadlines] = useLocalStorage('deadlines', [])
+  const [welcomed, setWelcomed] = useState(false)
+  const homeWeather = useWeather(profile.homeLat, profile.homeLon)
 
   const addCity = (city) => {
     setCities((current) =>
       current.some((item) => item.id === city.id) ? current : [...current, city],
     )
   }
-  const removeCity = (id) => {
-  setCities((current) => current.filter((item) => item.id !== id))
-}
-   if (!profile.setupDone) {
+  const removeCity = (id) => setCities((current) => current.filter((item) => item.id !== id))
+  const addDeadline = (deadline) => setDeadlines((current) => [...current, deadline])
+  const removeDeadline = (id) =>
+    setDeadlines((current) => current.filter((item) => item.id !== id))
+
+  if (!welcomed) {
+    return profile.setupDone ? (
+      <WelcomeScreen
+        heading={profile.name ? `Welcome back, ${profile.name}` : 'Welcome back'}
+        line="Your cities and deadlines are right where you left them."
+        button="Continue"
+        autoContinueMs={2500}
+        onContinue={() => setWelcomed(true)}
+      />
+    ) : (
+      <WelcomeScreen
+        heading="Let's set up your planner"
+        line="A few quick questions so Zoneset fits the way you work. It takes about a minute."
+        button="Get started"
+        onContinue={() => setWelcomed(true)}
+      />
+    )
+  }
+
+  if (!profile.setupDone) {
+    return (
+      <SetupFlow
+        onFinish={({ cities: chosen, ...answers }) => {
+          setCities(chosen)
+          setProfile({ ...profile, ...answers, setupDone: true })
+        }}
+      />
+    )
+  }
+
+  const places = [
+    { id: 'home', label: 'Your time zone', timeZone: profile.homeZone },
+    ...cities.map((city) => ({
+      id: String(city.id),
+      label: city.name,
+      timeZone: city.timeZone,
+      countryCode: city.countryCode,
+    })),
+  ]
+  const shownMoment = checkTime ? momentFromHomeTime(now, profile.homeZone, checkTime) : now
+  const hour = Math.floor(minutesSinceMidnight(now, profile.homeZone) / 60)
+  const greeting =
+    hour < 5 ? 'Hello' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const homeLook = homeWeather ? describeWeather(homeWeather.code, homeWeather.isDay) : null
+
   return (
-    <SetupFlow
-      theme={choice}
-      onThemeChange={setChoice}
-      onFinish={({ cities: chosen, ...answers }) => {
-        setCities(chosen)
-        setProfile({ ...profile, ...answers, setupDone: true })
-      }}
-    />
-  )
-}
+    <main
+      data-sky={sky}
+      className="relative isolate min-h-screen overflow-hidden px-4 py-6 text-sky-ink sm:px-8"
+    >
+      <SkyBackdrop sky={sky} />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10"
+        style={{ backgroundColor: 'var(--sky-scrim)' }}
+      />
 
-const shownMoment = checkTime
-  ? momentFromHomeTime(now, profile.homeZone, checkTime)
-  : now
+      <div className="mx-auto max-w-6xl">
+        <header className="flex items-center gap-4">
+          <AnalogClock now={now} timeZone={profile.homeZone} size={88} />
+          <div>
+            <h1 className="text-xl font-semibold">
+              {greeting}, {profile.name}
+            </h1>
+            <p className="mt-1">
+              <span className="text-3xl font-semibold tabular-nums">
+                {formatTime(now, profile.homeZone)}
+              </span>{' '}
+              <span className="text-sky-muted">{formatDay(now, profile.homeZone)}</span>
+            </p>
+            <p className="text-sky-muted">{profile.homeLabel || profile.homeZone}</p>
+            {homeLook && (
+              <p className="mt-1 flex items-center gap-2">
+                <homeLook.Icon size={20} aria-hidden="true" />
+                {homeWeather.temperature}°C, {homeLook.label}
+              </p>
+            )}
+          </div>
+        </header>
 
-  return (
-    <main className="min-h-screen bg-surface p-6 text-ink">
-      <h1 className="text-lg font-semibold">Time Zone Planner</h1>
-      <p className='mt-1 text-muted'>Welcome, {profile.name}</p>
+        <div className="mt-10 grid gap-8 lg:grid-cols-12">
+          <section className="lg:col-span-7" aria-labelledby="cities-title">
+            <h2 id="cities-title" className="text-lg font-semibold">
+              Your cities
+            </h2>
+            <p className="mt-1 text-sky-muted">
+              Add a city to see how your day lines up with theirs.
+            </p>
 
-      <div className="mt-4">
-        <ThemeToggle choice={choice} onChange={setChoice} />
+            <div className="glass mt-5 rounded-3xl p-5 sm:p-6">
+              <CitySearch onSelect={addCity} />
+              <TimeToCheck value={checkTime} onChange={setCheckTime} />
+              <Legend />
+            </div>
+
+            {cities.length === 0 && (
+              <p className="mt-6 text-sky-muted">
+                No cities yet. Search above to add your first one. Your own time is shown below.
+              </p>
+            )}
+
+            <ul className="mt-6 space-y-4">
+              <CityRow
+                name="You"
+                detail={profile.homeLabel || profile.homeZone}
+                timeZone={profile.homeZone}
+                now={shownMoment}
+                homeZone={profile.homeZone}
+                workStart={profile.workStart}
+                workEnd={profile.workEnd}
+                latitude={profile.homeLat}
+                longitude={profile.homeLon}
+              />
+
+              {cities.map((city) => (
+                <CityRow
+                  key={city.id}
+                  name={city.name}
+                  detail={[city.region, city.country].filter(Boolean).join(', ')}
+                  timeZone={city.timeZone}
+                  now={shownMoment}
+                  homeZone={profile.homeZone}
+                  workStart={profile.workStart}
+                  workEnd={profile.workEnd}
+                  onRemove={() => removeCity(city.id)}
+                  latitude={city.latitude}
+                  longitude={city.longitude}
+                />
+              ))}
+            </ul>
+          </section>
+
+          <section
+            className="glass self-start rounded-3xl p-5 sm:p-6 lg:col-span-5"
+            aria-labelledby="deadlines-title"
+          >
+            <h2 id="deadlines-title" className="text-lg font-semibold">
+              Deadlines
+            </h2>
+            <p className="mt-1 text-muted">
+              Add a due date and see how much of your working time is left before it.
+            </p>
+            <DeadlineForm places={places} onAdd={addDeadline} />
+            <DeadlineList
+              deadlines={deadlines}
+              homeZone={profile.homeZone}
+              now={now}
+              onRemove={removeDeadline}
+              workStart={profile.workStart}
+              workEnd={profile.workEnd}
+            />
+          </section>
+        </div>
       </div>
-
-      <div className="mt-6">
-        <CitySearch onSelect={addCity} />
-      </div>
-           <TimeToCheck value={checkTime} onChange={setCheckTime} />
-      <Legend />
-      {cities.length === 0 && (
-     <p className="mt-6 text-muted">No cities yet. Search above to add one.</p>
-   )}
-      <ul className="mt-6 max-w-4xl border-t border-rule">
-        {cities.map((city) => (
-                  <CityRow
-          name="You"
-          detail={profile.homeLabel || profile.homeZone}
-          timeZone={profile.homeZone}
-          now={shownMoment}
-          homeZone={profile.homeZone}
-          workStart={profile.workStart}
-          workEnd={profile.workEnd}
-        />
-        ))}
-      </ul>
     </main>
   )
 }
