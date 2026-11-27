@@ -1,29 +1,75 @@
-export default function TimeToCheck({ value, onChange }) {
+import { useState } from 'react'
+
+const field =
+  'mt-2 block w-full min-w-0 appearance-none rounded-xl bg-white/80 px-4 py-2.5 text-base ring-1 ring-black/10 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent'
+
+export default function DeadlineForm({ places, onAdd }) {
+  const [title, setTitle] = useState('')
+  const [placeId, setPlaceId] = useState(places[0]?.id ?? '')
+  const [date, setDate] = useState('')
+  const [time, setTime] = useState('17:00')
+
+  const canAdd = Boolean(title.trim() && date && time && places.length > 0)
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    if (!canAdd) return
+    const place = places.find((item) => item.id === placeId) ?? places[0]
+    onAdd({
+      id: String(Date.now()),
+      title: title.trim(),
+      place: place.label,
+      timeZone: place.timeZone,
+      countryCode: place.countryCode,
+      date,
+      time,
+    })
+    setTitle('')
+  }
+
   return (
-    <div className="mt-6 max-w-md">
-      <label htmlFor="check-time" className="text-sm font-medium">
-        Time to check, in your time zone
-      </label>
-      <div className="mt-2 flex items-center gap-4">
+    <form onSubmit={handleSubmit} className="mt-5 grid max-w-xl gap-4 sm:grid-cols-2">
+      <label className="block min-w-0 text-sm font-medium sm:col-span-2">
+        What is due?
         <input
-          id="check-time"
-          type="time"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="border-b border-rule bg-transparent py-1 text-lg"
+          type="text"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="For example: Logo draft for a client"
+          className={field}
         />
+      </label>
+
+      <label className="block min-w-0 text-sm font-medium sm:col-span-2">
+        Whose time is the deadline in?
+        <select value={placeId} onChange={(event) => setPlaceId(event.target.value)} className={field}>
+          {places.map((place) => (
+            <option key={place.id} value={place.id}>
+              {place.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="block min-w-0 text-sm font-medium">
+        Date
+        <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className={field} />
+      </label>
+
+      <label className="block min-w-0 text-sm font-medium">
+        Time
+        <input type="time" value={time} onChange={(event) => setTime(event.target.value)} className={field} />
+      </label>
+
+      <div className="sm:col-span-2">
         <button
-          type="button"
-          onClick={() => onChange('')}
-          disabled={!value}
-          className="text-sm text-muted underline underline-offset-4 hover:text-ink disabled:no-underline disabled:opacity-40"
+          type="submit"
+          disabled={!canAdd}
+          className="rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-900/20 transition hover:brightness-110 disabled:opacity-50 disabled:shadow-none"
         >
-          Back to now
+          Add deadline
         </button>
       </div>
-      <p className="mt-2 text-sm text-muted">
-        {value ? 'Showing every city at this time.' : 'Showing every city right now.'}
-      </p>
-    </div>
+    </form>
   )
 }
