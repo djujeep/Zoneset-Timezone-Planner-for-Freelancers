@@ -1,4 +1,4 @@
-// A sky drawn with CSS only: no image files. One animated scene per time of day.
+
 const GRADIENTS = {
   morning: 'linear-gradient(180deg, #7fb9e6 0%, #f4c9a4 70%, #ffd9b8 100%)',
   day: 'linear-gradient(180deg, #3f9fe6 0%, #8cc9f2 55%, #d7eefc 100%)',
@@ -34,7 +34,7 @@ export default function SkyBackdrop({ sky }) {
   return (
     <div
       aria-hidden="true"
-      className="sky-breathe absolute inset-0 -z-20 overflow-hidden"
+      className="sky-breathe fixed inset-0 -z-20 overflow-hidden"
       style={{ background: GRADIENTS[sky], backgroundSize: '100% 130%' }}
     >
       {sky === 'morning' && (
@@ -91,7 +91,7 @@ export default function SkyBackdrop({ sky }) {
             style={{ top: '30%', right: '42%', animationDelay: '9s', animationDuration: '16s' }}
           />
           <div
-            className="moon-float absolute rounded-full"
+            className="moon-float sky-moon absolute rounded-full"
             style={{
               width: 84, height: 84, right: '12%', top: '9%',
               background: 'radial-gradient(circle at 35% 35%, #fffdf4, #e7e3d3 70%)',
@@ -115,6 +115,6 @@ export default function SkyBackdrop({ sky }) {
             }}
           />
         ))}
-    </div>
+            </div>
   )
 }

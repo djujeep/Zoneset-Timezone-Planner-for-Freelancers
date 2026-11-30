@@ -13,10 +13,11 @@ import Logo from './components/Logo.jsx'
 import NoticeList from './components/NoticeList.jsx'
 import ProfileCard from './components/ProfileCard.jsx'
 import RolePicker from './components/RolePicker.jsx'
+import { roleFor } from './data/roles.js'
 import useNotices from './hooks/useNotices.js'
 import useTheme from './hooks/useTheme.js'
 import MenuDrawer, { MenuSection } from './components/MenuDrawer.jsx'
-import { BellIcon, CalendarPlusIcon, ClockIcon, GlobeIcon, InfoIcon, ListIcon, MoonIcon, SunIcon, UserCircleIcon } from '@phosphor-icons/react'
+import { BellIcon, CalendarPlusIcon, ClockIcon, GlobeIcon, InfoIcon, ListIcon, MoonIcon, SunIcon, UserCircleIcon, WhatsappLogoIcon, XIcon } from '@phosphor-icons/react'
 import useLocalStorage from './hooks/useLocalStorage.js'
 import useNow from './hooks/useNow.js'
 import useSky from './hooks/useSky.js'
@@ -34,7 +35,9 @@ export default function App() {
   const [deadlines, setDeadlines] = useLocalStorage('deadlines', [])
   const [welcomed, setWelcomed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [section, setSection] = useState('city') // which menu block is expanded
+  const [section, setSection] = useState('time') // which menu block is expanded
+  const [addingCity, setAddingCity] = useState(false)
+  const [addingDeadline, setAddingDeadline] = useState(false)
   const homeWeather = useWeather(profile.homeLat, profile.homeLon)
   const { resolved, setChoice } = useTheme()
   const notices = useNotices(profile, cities, deadlines, now)
@@ -109,7 +112,7 @@ export default function App() {
       <SkyBackdrop sky={sky} />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10"
+        className="fixed inset-0 -z-10"
         style={{ backgroundColor: 'var(--sky-scrim)' }}
       />
 
@@ -150,7 +153,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => openMenu(section || 'city')}
+              onClick={() => openMenu(section || 'time')}
               aria-label="Open menu"
               aria-expanded={menuOpen}
               className="glass rounded-full p-3 text-ink transition hover:brightness-105"
@@ -199,12 +202,36 @@ export default function App() {
               </h2>
               <button
                 type="button"
-                onClick={() => openMenu('city')}
+                onClick={() => setAddingCity(!addingCity)}
+                aria-expanded={addingCity}
                 className="glass rounded-full px-4 py-1.5 text-sm font-semibold text-ink"
               >
-                + Add city
+                {addingCity ? 'Close' : '+ Add city'}
               </button>
             </div>
+
+            {addingCity && (
+              <div className="glass pop-in mt-4 rounded-3xl p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-4">
+                  <CitySearch
+                    autoFocus
+                    label="Where is your client?"
+                    onSelect={(city) => {
+                      addCity(city)
+                      setAddingCity(false)
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setAddingCity(false)}
+                    aria-label="Close"
+                    className="rounded-full bg-white/80 p-2 ring-1 ring-black/5 transition hover:bg-white"
+                  >
+                    <XIcon size={18} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            )}
 
             <ul className="mt-4 space-y-4">
               <ProfileCard
@@ -238,7 +265,7 @@ export default function App() {
             {cities.length === 0 && (
               <button
                 type="button"
-                onClick={() => openMenu('city')}
+                onClick={() => setAddingCity(true)}
                 className="mt-4 w-full rounded-3xl border border-dashed border-sky-muted/60 px-5 py-5 text-sm font-semibold transition hover:bg-white/20"
               >
                 + Add your first client's city
@@ -256,12 +283,28 @@ export default function App() {
               </h2>
               <button
                 type="button"
-                onClick={() => openMenu('deadline')}
+                onClick={() => setAddingDeadline(!addingDeadline)}
+                aria-expanded={addingDeadline}
                 className="rounded-full bg-white/80 px-4 py-1.5 text-sm font-semibold ring-1 ring-black/5 transition hover:bg-white"
               >
-                + Add
+                {addingDeadline ? 'Close' : '+ Add'}
               </button>
             </div>
+
+            {addingDeadline && (
+              <div className="pop-in mt-4 rounded-2xl bg-white/50 p-4 ring-1 ring-black/5">
+                <p className="text-sm text-muted">
+                  Add a due date and see how much of your working time is left before it.
+                </p>
+                <DeadlineForm
+                  places={places}
+                  onAdd={(deadline) => {
+                    addDeadline(deadline)
+                    setAddingDeadline(false)
+                  }}
+                />
+              </div>
+            )}
             <DeadlineList
               deadlines={deadlines}
               homeZone={profile.homeZone}
@@ -275,25 +318,20 @@ export default function App() {
       </div>
 
       <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)}>
-        <MenuSection title="Add a city" icon={GlobeIcon} open={section === 'city'} onToggle={() => toggle('city')}>
-          <CitySearch
-            onSelect={(city) => {
-              addCity(city)
-              setMenuOpen(false)
-            }}
-          />
-        </MenuSection>
+        <div className="mb-3 flex items-center gap-3 rounded-2xl bg-white/70 p-3 ring-1 ring-black/5">
+          <div
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white"
+            style={{ background: roleFor(profile.role).color }}
+          >
+            {Array.from((profile.name || '').trim())[0]?.toUpperCase() ?? '?'}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{profile.name}</p>
+            <p className="truncate text-sm text-muted">{profile.role || 'No role yet'}</p>
+          </div>
+        </div>
         <MenuSection title="Check a time" icon={ClockIcon} open={section === 'time'} onToggle={() => toggle('time')}>
           <TimeToCheck value={checkTime} onChange={setCheckTime} />
-        </MenuSection>
-        <MenuSection title="New deadline" icon={CalendarPlusIcon} open={section === 'deadline'} onToggle={() => toggle('deadline')}>
-          <DeadlineForm
-            places={places}
-            onAdd={(deadline) => {
-              addDeadline(deadline)
-              setMenuOpen(false)
-            }}
-          />
         </MenuSection>
         <MenuSection title="Your role" icon={UserCircleIcon} open={section === 'role'} onToggle={() => toggle('role')}>
           <RolePicker value={profile.role || ''} onChange={(role) => setProfile({ ...profile, role })} />
@@ -301,6 +339,16 @@ export default function App() {
         <MenuSection title="How to read the bars" icon={InfoIcon} open={section === 'legend'} onToggle={() => toggle('legend')}>
           <Legend />
         </MenuSection>
+        <a
+          href="https://whatsapp.com/channel/0029Vb9Zbl1L7UVSBebIoI15"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-3 rounded-2xl bg-white/70 px-4 py-3 font-semibold ring-1 ring-black/5 transition hover:bg-white"
+        >
+          <WhatsappLogoIcon size={22} weight="fill" aria-hidden="true" className="text-[#0f7f72]" />
+          Follow Zoneset on WhatsApp
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
       </MenuDrawer>
 
       <MenuDrawer open={noticesOpen} title="Notifications" onClose={() => setNoticesOpen(false)}>

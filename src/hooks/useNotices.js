@@ -30,15 +30,15 @@ export default function useNotices(profile, cities, deadlines, now) {
     }
   }, [codes, year])
 
-  const items = useMemo(
-    () =>
-      [
-        ...deadlineNotices(deadlines, profile.homeZone, now),
-        ...holidayNotices(cities, holidays, now, profile.homeZone),
-        ...clockChangeNotices(cities, profile.homeZone, now),
-      ].sort((a, b) => a.when - b.when),
-    [deadlines, cities, holidays, profile.homeZone, now],
-  )
+  const items = useMemo(() => {
+    // Before setup there is no home time zone yet, so there is nothing to work out.
+    if (!profile.homeZone) return []
+    return [
+      ...deadlineNotices(deadlines, profile.homeZone, now),
+      ...holidayNotices(cities, holidays, now, profile.homeZone),
+      ...clockChangeNotices(cities, profile.homeZone, now),
+    ].sort((a, b) => a.when - b.when)
+  }, [deadlines, cities, holidays, profile.homeZone, now])
 
   // Browser alerts: only while the app is open, and only once per notice.
   useEffect(() => {

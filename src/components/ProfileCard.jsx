@@ -49,12 +49,16 @@ export default function ProfileCard({ name, role, detail, timeZone, now, shown, 
           >
             {initial}
           </div>
-          <span
-            className={`absolute bottom-0 right-0 h-4 w-4 rounded-full ring-2 ring-white ${
-              available ? 'bg-[#22c55e]' : 'bg-slate-400'
-            }`}
-            aria-hidden="true"
-          />
+          <span className="absolute bottom-0 right-0 flex h-4 w-4" aria-hidden="true">
+            {available && (
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[#22c55e] opacity-60 motion-safe:animate-ping" />
+            )}
+            <span
+              className={`relative inline-flex h-4 w-4 rounded-full ring-2 ring-white ${
+                available ? 'bg-[#22c55e]' : 'bg-slate-400'
+              }`}
+            />
+          </span>
         </div>
 
         <div className="min-w-0">

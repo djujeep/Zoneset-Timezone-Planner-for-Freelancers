@@ -35,6 +35,7 @@ export default function DeadlineForm({ places, onAdd }) {
         What is due?
         <input
           type="text"
+          autoFocus
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="For example: Logo draft for a client"

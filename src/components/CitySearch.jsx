@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import useCitySearch from '../hooks/useCitySearch.js'
 
-export default function CitySearch({ onSelect, label = 'Add a city' }) {
+export default function CitySearch({ onSelect, label = 'Add a city', autoFocus = false }) {
   const [query, setQuery] = useState('')
   const { status, results } = useCitySearch(query)
 
@@ -17,6 +17,7 @@ export default function CitySearch({ onSelect, label = 'Add a city' }) {
       </label>
       <input
         id="city-search"
+        autoFocus={autoFocus}
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}

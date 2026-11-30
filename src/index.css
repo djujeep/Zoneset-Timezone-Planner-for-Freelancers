@@ -219,9 +219,42 @@
     linear-gradient(160deg, #0f1430, #16213f);
 }
 
+/* Dark mode also dims the sky and lightens the text that sits directly on it. */
 [data-theme='dark'] [data-sky] {
   --sky-scrim: rgb(6 10 30 / 0.58);
   --sky-ink: #eef0fa;
   --sky-muted: #cdd3ee;
   --sky-accent: #fdba74;
 }
+
+/* Slightly smaller type everywhere (everything is sized in rem). */
+html { font-size: 15px; }
+
+/* Pointer cursor on anything you can press, and a small press effect. */
+button:not(:disabled),
+[role='button'],
+summary,
+select,
+a[href],
+label[for],
+input[type='checkbox'],
+input[type='radio'],
+input[type='time'],
+input[type='date'] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+input[type='text'],
+input[type='search'] { cursor: text; }
+* { -webkit-tap-highlight-color: transparent; }
+button, a[href], summary { touch-action: manipulation; }
+button:not(:disabled):active, a[href]:active { transform: scale(0.97); }
+
+/* Inline panels that open on the page */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.pop-in { animation: pop-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } }
+
+/* The moon would sit behind the text on a phone, so it only shows on larger screens. */
+@media (max-width: 639px) { .sky-moon { display: none; } }

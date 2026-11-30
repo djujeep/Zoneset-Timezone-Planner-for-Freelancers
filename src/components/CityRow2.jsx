@@ -27,6 +27,8 @@ export default function CityRow({ name, detail, timeZone, now, homeZone, workSta
   const segments = workSegments(now, homeZone, timeZone, workStart, workEnd)
   const shared = sharedHours(now, homeZone, timeZone, workStart, workEnd)
   const isHome = timeZone === homeZone
+  const weekday = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short' }).format(now)
+  const online = !['Sat', 'Sun'].includes(weekday) && minutes >= 540 && minutes < 1080
 
   const sharedText =
     shared.home.length === 0
@@ -59,7 +61,16 @@ export default function CityRow({ name, detail, timeZone, now, homeZone, workSta
         </div>
 
         <div>
-          <h2 className="text-base font-semibold">{name}</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <span
+              className={`h-2.5 w-2.5 shrink-0 rounded-full ${online ? 'bg-[#22c55e]' : 'bg-slate-400'}`}
+              aria-hidden="true"
+            />
+            {name}
+            <span className="text-xs font-medium text-muted">
+              {online ? 'Likely online' : 'Likely offline'}
+            </span>
+          </h2>
           <p className="text-3xl font-semibold tabular-nums tracking-tight">
             {formatTime(now, timeZone)}
           </p>
