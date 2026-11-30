@@ -8,6 +8,7 @@ export default function DeadlineForm({ places, onAdd }) {
   const [placeId, setPlaceId] = useState(places[0]?.id ?? '')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('17:00')
+  const [remind, setRemind] = useState('180')
 
   const canAdd = Boolean(title.trim() && date && time && places.length > 0)
 
@@ -23,6 +24,7 @@ export default function DeadlineForm({ places, onAdd }) {
       countryCode: place.countryCode,
       date,
       time,
+      remind: Number(remind),
     })
     setTitle('')
   }
@@ -59,6 +61,16 @@ export default function DeadlineForm({ places, onAdd }) {
       <label className="block min-w-0 text-sm font-medium">
         Time
         <input type="time" value={time} onChange={(event) => setTime(event.target.value)} className={field} />
+      </label>
+
+      <label className="block min-w-0 text-sm font-medium sm:col-span-2">
+        Remind me
+        <select value={remind} onChange={(event) => setRemind(event.target.value)} className={field}>
+          <option value="0">No reminder</option>
+          <option value="60">1 hour before</option>
+          <option value="180">3 hours before</option>
+          <option value="1440">1 day before</option>
+        </select>
       </label>
 
       <div className="sm:col-span-2">

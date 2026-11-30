@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Card colours are fixed: cards are always frosted white, so text on them is always readable. */
 :root {
   --ink: #1b1b2f;
   --muted: #5d6178;
@@ -65,7 +66,7 @@
 
 @layer base {
   body {
-    background: var(--sky-bg, #ffe8d6);
+    background: var(--sky-bg, #9ed2f5);
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -131,4 +132,96 @@
 
 @media (prefers-reduced-motion: reduce) {
   .drift, .twinkle { animation: none; }
+}
+
+/* Animated sky */
+@keyframes cloud-pass {
+  from { transform: translateX(-35vw); }
+  to { transform: translateX(115vw); }
+}
+.cloud-pass { left: 0; animation: cloud-pass 90s linear infinite; }
+
+@keyframes sun-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+.sun-pulse { animation: sun-pulse 7s ease-in-out infinite; }
+
+@keyframes moon-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.moon-float { animation: moon-float 9s ease-in-out infinite; }
+
+@keyframes sky-breathe {
+  from { background-position: 0 0; }
+  to { background-position: 0 100%; }
+}
+.sky-breathe { animation: sky-breathe 24s ease-in-out infinite alternate; }
+
+@keyframes shoot {
+  0% { transform: translate(0, 0) rotate(-25deg); opacity: 0; }
+  3% { opacity: 1; }
+  12% { transform: translate(-320px, 150px) rotate(-25deg); opacity: 0; }
+  100% { transform: translate(-320px, 150px) rotate(-25deg); opacity: 0; }
+}
+.shooting-star { animation: shoot 12s ease-in infinite; }
+
+/* Sheets */
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-side { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.sheet-panel { animation: sheet-up 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (min-width: 768px) { .sheet-panel { animation-name: sheet-side; } }
+.sheet-backdrop { animation: fade-in 250ms ease-out both; }
+.drawer-panel { animation: sheet-side 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-pass, .sun-pulse, .moon-float, .sky-breathe, .shooting-star,
+  .sheet-panel, .sheet-backdrop, .drawer-panel { animation: none; }
+}
+
+/* Dark mode: cards turn deep navy. The sky behind them still follows the time of day. */
+[data-theme='dark'] {
+  --ink: #eef0fa;
+  --muted: #aab1d0;
+  --rule: rgb(255 255 255 / 0.14);
+  --night: #0c1030;
+  --day: #1f3a5c;
+  --brass-text: #fdba74;
+  color-scheme: dark;
+}
+[data-theme='dark'] .glass {
+  background: linear-gradient(to bottom, rgb(30 35 68 / 0.88), rgb(18 22 46 / 0.74));
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 40px rgb(0 0 0 / 0.4);
+}
+[data-theme='dark'] .drawer-panel,
+[data-theme='dark'] .sheet-panel { background: rgb(20 24 50 / 0.96) !important; }
+[data-theme='dark'] .bg-white { background-color: #1b2044; }
+[data-theme='dark'] .bg-white\/90,
+[data-theme='dark'] .bg-white\/80,
+[data-theme='dark'] .bg-white\/70,
+[data-theme='dark'] .bg-white\/50 { background-color: rgb(255 255 255 / 0.09); }
+[data-theme='dark'] .hover\:bg-white:hover,
+[data-theme='dark'] .hover\:bg-white\/80:hover { background-color: rgb(255 255 255 / 0.16); }
+[data-theme='dark'] .ring-black\/5,
+[data-theme='dark'] .ring-black\/10 { --tw-ring-color: rgb(255 255 255 / 0.14); }
+[data-theme='dark'] .bg-amber-50 { background-color: rgb(251 191 36 / 0.14); }
+[data-theme='dark'] .text-amber-900 { color: #fde68a; }
+[data-theme='dark'] .ring-amber-200 { --tw-ring-color: rgb(251 191 36 / 0.3); }
+[data-theme='dark'] .bg-red-100 { background-color: rgb(248 113 113 / 0.2); }
+[data-theme='dark'] .text-red-800 { color: #fecaca; }
+[data-theme='dark'] .calm-bg {
+  background:
+    radial-gradient(60rem 40rem at 15% 10%, rgb(43 179 160 / 0.18), transparent 60%),
+    radial-gradient(50rem 40rem at 90% 90%, rgb(194 65 12 / 0.2), transparent 60%),
+    linear-gradient(160deg, #0f1430, #16213f);
+}
+
+[data-theme='dark'] [data-sky] {
+  --sky-scrim: rgb(6 10 30 / 0.58);
+  --sky-ink: #eef0fa;
+  --sky-muted: #cdd3ee;
+  --sky-accent: #fdba74;
 }

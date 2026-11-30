@@ -12,8 +12,9 @@ import {
 } from '../utils/time.js'
 import { ArrowRightIcon, MapPinIcon } from '@phosphor-icons/react'
 import EmojiNameField from './EmojiNameField.jsx'
+import RolePicker from './RolePicker.jsx'
 
-const TOTAL_STEPS = 4
+const TOTAL_STEPS = 5
 
 const primary =
   'rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-900/20 transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none'
@@ -29,6 +30,7 @@ export default function SetupFlow({ onFinish }) {
   const [changingHome, setChangingHome] = useState(false)
   const [answers, setAnswers] = useState(() => ({
     name: '',
+    role: '',
     homeZone: detectZone(),
     homeLabel: '',
     workStart: defaultProfile.workStart,
@@ -67,15 +69,17 @@ export default function SetupFlow({ onFinish }) {
   const canContinue =
     step === 1
       ? answers.name.trim().length > 0
-      : step === 3
-        ? Boolean(answers.workStart && answers.workEnd)
-        : true
+      : step === 2
+        ? answers.role.trim().length > 0
+        : step === 4
+          ? Boolean(answers.workStart && answers.workEnd)
+          : true
 
   const handleSubmit = (event) => {
     event.preventDefault()
     if (!canContinue) return
     if (step < TOTAL_STEPS) setStep(step + 1)
-    else onFinish({ ...answers, name: answers.name.trim() })
+    else onFinish({ ...answers, name: answers.name.trim(), role: answers.role.trim() })
   }
 
   const place = (city) => [city.region, city.country].filter(Boolean).join(', ')
@@ -114,6 +118,18 @@ export default function SetupFlow({ onFinish }) {
         )}
 
         {step === 2 && (
+          <div className="rise">
+            <h2 className="mt-6 text-2xl font-semibold tracking-tight">What do you do?</h2>
+            <p className="mt-3 text-muted">
+              We'll tailor your card to your work. You can change it any time.
+            </p>
+            <div className="mt-4">
+              <RolePicker value={answers.role} onChange={(role) => update({ role })} />
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
           <div className="rise">
             <h2 className="mt-6 text-2xl font-semibold tracking-tight">Where are you based?</h2>
             <p className="mt-3 text-muted">We picked this from your device. Not right? Change it.</p>
@@ -161,7 +177,7 @@ export default function SetupFlow({ onFinish }) {
           </div>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <div className="rise">
             <h2 className="mt-6 text-2xl font-semibold tracking-tight">When do you work?</h2>
             <p className="mt-3 text-muted">
@@ -209,7 +225,7 @@ export default function SetupFlow({ onFinish }) {
           </div>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <div className="rise">
             <h2 className="mt-6 text-2xl font-semibold tracking-tight">Which cities do you work with?</h2>
             <p className="mt-3 text-muted">
