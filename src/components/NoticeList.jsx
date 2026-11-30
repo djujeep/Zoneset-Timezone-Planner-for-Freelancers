@@ -26,9 +26,8 @@ export default function NoticeList({ items }) {
       )}
 
       {items.length === 0 ? (
-        <p className="rounded-2xl bg-white/70 p-4 text-muted ring-1 ring-black/5">
-          All quiet. We'll tell you here about clock changes, client holidays, and deadlines that
-          are coming up.
+        <p className="text-center rounded-2xl bg-white/70 p-4 text-muted ring-1 ring-black/5">
+          No New Notifications
         </p>
       ) : (
         <ul className="space-y-3">

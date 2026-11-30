@@ -36,7 +36,7 @@ export default function AvailabilityMessage({ name, text }) {
         onClick={open}
         className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3.5 py-1.5 text-sm font-medium text-ink ring-1 ring-black/5 transition hover:bg-white"
       >
-        Message for {name}
+        Draft an availability message
       </button>
 
       <dialog
